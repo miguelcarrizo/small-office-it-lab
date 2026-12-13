@@ -1,63 +1,62 @@
-# TKT-001 · One-way ping failure between two Windows 11 hosts
+# TKT-001 · El ping entre dos Windows 11 solo funciona en un sentido
 
-| Field | Value |
+| Campo | Valor |
 |---|---|
-| Category | Network / Host firewall |
-| Priority | Medium (blocked the connectivity test; no user impact in the lab) |
-| Status | ✅ Resolved |
+| Categoría | Red / Firewall del equipo |
+| Prioridad | Media (bloqueaba la prueba de conexión; sin usuarios afectados en el laboratorio) |
+| Estado | ✅ Resuelto |
 
-← [Troubleshooting log](README.md)
+← [Registro de incidencias](README.md)
 
-## Summary
+## Resumen
 
-`ping` from Windows 1 to Windows 2 timed out (100 % loss), while `ping` from Windows 2 to Windows 1 worked. Cause: the inbound ICMPv4 Echo Request rule was disabled in Windows Defender Firewall on Windows 2.
+El `ping` de Windows 1 a Windows 2 no obtenía respuesta (100 % de pérdida), mientras que de Windows 2 a Windows 1 funcionaba. Causa: en el Firewall de Windows Defender del Windows 2 estaba desactivada la regla que permite responder al ping.
 
-## Environment
+## Entorno
 
-- Windows 1: `192.168.1.9/24`, Windows 2: `192.168.1.11/24`, gateway `192.168.1.1`
-- Both Windows 11 VMs in VirtualBox, on the same subnet
-- Static IPv4 configured by hand and checked with `ipconfig` on both machines
+- Windows 1: `192.168.1.9/24`, Windows 2: `192.168.1.11/24`, puerta de enlace `192.168.1.1`
+- Las dos son máquinas virtuales Windows 11 en VirtualBox, en la misma red
+- IP fija puesta a mano y comprobada con `ipconfig` en las dos
 
-## Symptoms
+## Síntomas
 
-- From Windows 1, `ping 192.168.1.11` returned *"Tiempo de espera agotado para esta solicitud"* (Request timed out) for every packet: **100 % loss**.
-- From Windows 2, `ping 192.168.1.9`: 4 sent, 4 received, 0 % loss.
+- Desde Windows 1, `ping 192.168.1.11` devolvía *«Tiempo de espera agotado para esta solicitud»* en todos los paquetes: **100 % de pérdida**.
+- Desde Windows 2, `ping 192.168.1.9`: 4 enviados, 4 recibidos, 0 % de pérdida.
 
-## Diagnosis
+## Diagnóstico
 
-| # | Check | Result | What it ruled out |
+| # | Comprobación | Resultado | Qué descarta |
 |---|---|---|---|
-| 1 | `ipconfig` on both hosts | IP, mask and gateway as planned | Wrong addressing / different subnets |
-| 2 | Ping in the **reverse** direction (W2 → W1) | Works, 0 % loss | Cabling, virtual adapter, switching, routing: the path exists and carries traffic both ways (an echo reply travels W1 → W2) |
-| 3 | Only the requests **arriving at Windows 2** fail | — | Points at Windows 2 dropping inbound ICMP |
-| 4 | Windows 2 → `wf.msc` → Inbound Rules | *File and Printer Sharing (Echo Request – ICMPv4-In)* **disabled** | Confirmed root cause |
+| 1 | `ipconfig` en los dos equipos | IP, máscara y puerta de enlace según el plan | Direcciones mal puestas o redes distintas |
+| 2 | Ping en sentido **contrario** (W2 → W1) | Funciona, 0 % de pérdida | Cable, adaptador virtual, switch y rutas: el camino existe y el tráfico pasa en los dos sentidos (la respuesta del ping va de W1 a W2) |
+| 3 | Solo fallan las peticiones que **llegan a Windows 2** | — | Apunta a que Windows 2 está bloqueando el ping entrante |
+| 4 | Windows 2 → `wf.msc` → Reglas de entrada | *Compartir archivos e impresoras (solicitud eco: ICMPv4 de entrada)* **deshabilitada** | Causa confirmada |
 
-The key step was #2. If the reverse ping works, the problem is not "the network": it is a filter on the host that doesn't answer.
+La clave fue el paso 2. Si el ping funciona al revés, el problema no es «la red», sino un filtro en el equipo que no contesta.
 
-## Root cause
+## Causa
 
-Windows Defender Firewall on Windows 2 had the inbound ICMPv4 Echo Request rule disabled (Windows 11 ships with it disabled), so it silently dropped incoming pings. Windows 1 answered pings, so on that machine the rule had to be enabled, which explains why only one direction failed.
+El Firewall de Windows Defender del Windows 2 tenía deshabilitada la regla de entrada que responde al ping (Windows 11 la trae deshabilitada), así que descartaba los pings sin avisar. Windows 1 sí respondía, así que en ese equipo la regla tenía que estar activa. Por eso solo fallaba un sentido.
 
-## Resolution
+## Solución
 
-On Windows 2: *Windows Defender Firewall with Advanced Security* (`wf.msc`) → Inbound Rules → enabled **File and Printer Sharing (Echo Request – ICMPv4-In)**.
+En Windows 2: *Firewall de Windows Defender con seguridad avanzada* (`wf.msc`) → Reglas de entrada → habilitar **Compartir archivos e impresoras (solicitud eco: ICMPv4 de entrada)**.
 
-Equivalent from PowerShell (reference, not used in the lab):
+Lo mismo desde PowerShell (como referencia, no lo usé en el laboratorio):
 
 ```powershell
-Get-NetFirewallRule -DisplayGroup "*Printer*" | Where-Object DisplayName -like "*ICMPv4*" |
-    Format-Table DisplayName, Profile, Enabled
+Get-NetFirewallRule -Name "FPS-ICMP4-ERQ-In" | Format-Table DisplayName, Profile, Enabled
 Enable-NetFirewallRule -Name "FPS-ICMP4-ERQ-In"
 ```
 
-## Verification
+## Comprobación
 
-Ping repeated in both directions: 4/4 received, 0 % loss.
+Ping repetido en los dos sentidos: 4 de 4 recibidos, 0 % de pérdida.
 
-![Windows 1 to Windows 2 after the fix](../assets/network/ping-win1-to-win2.png)
+![Windows 1 a Windows 2 después del arreglo](../assets/network/ping-win1-to-win2.png)
 
-## Prevention / notes
+## Prevención y notas
 
-- **A failing ping doesn't mean the host is down.** Many hosts block ICMP on purpose. When ICMP is blocked, test a port the service really uses (`Test-NetConnection 192.168.1.11 -Port 445`, for example).
-- **Only open what is needed, where it is needed.** Enabling the rule for the *Private* profile only, and only within the local subnet, is tighter than enabling it everywhere.
-- **Evidence:** I didn't keep a screenshot of the failing state at the time. Next time: capture the failure first.
+- **Que un ping falle no significa que el equipo esté apagado.** Muchos equipos bloquean el ping a propósito. En ese caso hay que probar un puerto que use el servicio de verdad (por ejemplo, `Test-NetConnection 192.168.1.11 -Port 445`).
+- **Abrir solo lo necesario y solo donde haga falta.** Activar la regla solo para el perfil de red *Privado* y solo para la red local es más seguro que activarla para todo.
+- **Pruebas:** en su momento no guardé una captura del fallo. La próxima vez, capturar primero el fallo.

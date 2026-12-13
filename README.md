@@ -1,106 +1,116 @@
-# Small Office IT Lab — Xipiron's Games
+# Laboratorio IT de una pequeña oficina · Xipiron's Games
 
-Hands-on IT support lab built during my first year of **ASIR** (Network and Computer Systems Administration) at UOC.
-One fictional company, three pieces of work: designing its network, managing its user accounts on **Ubuntu** and **Windows 11**, and configuring and troubleshooting connectivity between virtual machines.
+Laboratorio práctico de **soporte informático** hecho durante el primer curso de **ASIR** (Administración de Sistemas Informáticos en Red) en la UOC.
+Una empresa ficticia y tres trabajos sobre ella: diseñar su red, gestionar las cuentas de sus empleados en **Ubuntu** y **Windows 11**, y configurar la conexión entre equipos virtuales y resolver los fallos que fueron apareciendo.
 
-> Everything here was done by me on my own virtual machines. The tasks come from my coursework; the write-up, the troubleshooting tickets and the review notes are new for this repository. Course materials are not included. The screenshots are from my lab, so the UI is in Spanish.
+## En resumen
+
+Son las tareas del día a día de un puesto de **Soporte IT / Help Desk**, hechas en un entorno de pruebas:
+
+- **Dar de alta, modificar y dar de baja usuarios** cuando alguien entra en la empresa, cambia de departamento, se coge una excedencia o se va.
+- **Configurar la red** de los equipos y comprobar que se comunican entre sí.
+- **Resolver incidencias** y documentarlas como un ticket: qué pasaba, qué comprobé, cuál era la causa y cómo lo arreglé.
+- **Explicar cosas técnicas a usuarios no técnicos**, con una guía sencilla para que el portátil vaya más rápido.
+- **Proponer equipos y presupuesto** para una oficina nueva.
+
+> Todo lo hice yo en mis propias máquinas virtuales. Las tareas salen de mis prácticas de clase; la redacción, los tickets de incidencias y las notas de revisión son nuevas para este repositorio. No se incluye material del curso.
 
 ---
 
-## The scenario
+## El escenario
 
-**Xipiron's Games** is a small video-game studio (fictional) moving into a new office:
+**Xipiron's Games** es un pequeño estudio de videojuegos (ficticio) que se muda a una oficina nueva:
 
-| Area | Equipment |
+| Zona | Equipos |
 |---|---|
-| Reception | 1 desktop, network printer, router |
-| HR & Administration | 2 desktops, 1 laptop, central switch |
-| Creative | 3 desktops, 1 laptop |
-| Actors | 3 desktops, 1 laptop |
-| Sound | 2 desktops, 1 laptop |
-| Meeting room | 1 laptop |
+| Recepción | 1 sobremesa, impresora de red, router |
+| RR. HH. y Administración | 2 sobremesas, 1 portátil, switch central |
+| Creativos | 3 sobremesas, 1 portátil |
+| Actores | 3 sobremesas, 1 portátil |
+| Sonido | 2 sobremesas, 1 portátil |
+| Sala de reuniones | 1 portátil |
 
-**Total:** 11 desktops, 5 laptops, 1 printer, 1 router, 1 switch, on one `192.168.1.0/24` network.
+**Total:** 11 sobremesas, 5 portátiles, 1 impresora, 1 router y 1 switch, en una única red `192.168.1.0/24`.
 
-## What this lab shows
+## Qué demuestra este laboratorio
 
-| Skill | Where |
+| Competencia | Dónde verlo |
 |---|---|
-| Hardware selection against requirements and budget | [01 · Network design](docs/01-network-design.md) |
-| Physical and logical topology, IP addressing plan, cabling choice | [01 · Network design](docs/01-network-design.md) |
-| User and group lifecycle on Linux (`useradd`, `usermod`, `chage`, account lock) | [02 · User accounts](docs/02-user-account-lifecycle.md) |
-| User and group lifecycle on Windows with PowerShell (`*-LocalUser`, `*-LocalGroup*`) | [02 · User accounts](docs/02-user-account-lifecycle.md) |
-| Windows Registry policies (logon notice, locked display settings) | [02 · User accounts](docs/02-user-account-lifecycle.md) |
-| Static IPv4, gateway and DNS on Ubuntu and Windows, VirtualBox bridged networking | [03 · Network configuration](docs/03-network-configuration.md) |
-| Connectivity testing and **diagnosing a one-way ping failure** | [TKT-001](troubleshooting/TKT-001-ping-blocked-by-windows-firewall.md) |
-| Process monitoring and control on Linux and Windows | [04 · Process management](docs/04-process-management.md) |
-| Writing guidance for non-technical users | [05 · End-user guide](docs/05-end-user-guide-laptop-performance.md) |
+| Elegir equipos según necesidades y presupuesto | [01 · Diseño de la red](docs/01-network-design.md) |
+| Plano de la red, plan de direcciones IP y elección del cableado | [01 · Diseño de la red](docs/01-network-design.md) |
+| Altas, cambios y bajas de usuarios y grupos en Linux | [02 · Cuentas de usuario](docs/02-user-account-lifecycle.md) |
+| Altas, cambios y bajas de usuarios y grupos en Windows con PowerShell | [02 · Cuentas de usuario](docs/02-user-account-lifecycle.md) |
+| Políticas en el Registro de Windows (aviso al iniciar sesión, bloquear la pantalla de configuración) | [02 · Cuentas de usuario](docs/02-user-account-lifecycle.md) |
+| Configurar IP fija, puerta de enlace y DNS en Ubuntu y Windows | [03 · Configuración de red](docs/03-network-configuration.md) |
+| Probar la conexión y **diagnosticar un fallo de ping en un solo sentido** | [TKT-001](troubleshooting/TKT-001-ping-blocked-by-windows-firewall.md) |
+| Ver y controlar procesos en Linux y Windows (por qué va lento un equipo) | [04 · Procesos](docs/04-process-management.md) |
+| Redactar instrucciones para usuarios no técnicos | [05 · Guía para el usuario](docs/05-end-user-guide-laptop-performance.md) |
 
-## Highlight: a real incident, worked like a ticket
+## Destacado: una incidencia real, tratada como un ticket
 
-While testing connectivity, `ping` from Windows 1 to Windows 2 failed with 100 % loss, but the opposite direction worked.
-A path that works one way rules out cabling, addressing and routing, which points at the destination host filtering traffic.
-The inbound **ICMPv4 Echo Request** rule was disabled in Windows Defender Firewall on Windows 2. I enabled it, re-tested both directions, and documented it.
-→ [Full ticket](troubleshooting/TKT-001-ping-blocked-by-windows-firewall.md)
+Al probar la conexión, el `ping` del equipo Windows 1 al Windows 2 fallaba siempre (100 % de pérdida), pero en sentido contrario funcionaba.
+Si la conexión funciona en un sentido, el cable, las direcciones y la red están bien, así que el problema tenía que estar en el equipo que no respondía.
+En el **Firewall de Windows** del Windows 2 estaba desactivada la regla que permite responder al ping. La activé, volví a probar en los dos sentidos y lo documenté.
+→ [Ticket completo](troubleshooting/TKT-001-ping-blocked-by-windows-firewall.md)
 
-All tickets: [troubleshooting/](troubleshooting/README.md)
+Todos los tickets: [troubleshooting/](troubleshooting/README.md)
 
-## Lab environment
+## Entorno del laboratorio
 
 ```mermaid
 flowchart LR
-    subgraph HOST["Windows 11 host · VirtualBox"]
-        NIC["Physical NIC<br/>Realtek 2.5GbE"]
+    subgraph HOST["PC con Windows 11 · VirtualBox"]
+        NIC["Tarjeta de red física<br/>Realtek 2.5GbE"]
         U1["Ubuntu 1<br/>192.168.1.6"]
         U2["Ubuntu 2<br/>192.168.1.8"]
         W1["Windows 1<br/>192.168.1.9"]
         W2["Windows 2<br/>192.168.1.11"]
     end
-    GW["Gateway 192.168.1.1"]
+    GW["Puerta de enlace 192.168.1.1"]
     DNS["DNS 8.8.8.8"]
     U1 & U2 & W1 & W2 --- NIC
     NIC --- GW --- DNS
 ```
 
-| Component | Detail |
+| Componente | Detalle |
 |---|---|
-| Hypervisor | Oracle VirtualBox on a Windows 11 host |
-| Linux VMs | Ubuntu Desktop (GNOME) |
-| Windows VMs | Windows 11 (build 10.0.26200) |
-| Network mode | Bridged adapter (Ubuntu VMs verified in screenshots), unique MAC per VM |
-| Addressing | Static IPv4, mask `/24`, gateway `192.168.1.1`, DNS `8.8.8.8` |
+| Virtualización | Oracle VirtualBox sobre un PC con Windows 11 |
+| Máquinas Linux | Ubuntu Desktop (GNOME) |
+| Máquinas Windows | Windows 11 (compilación 10.0.26200) |
+| Modo de red | Adaptador puente (comprobado en las capturas de Ubuntu), MAC distinta en cada máquina |
+| Direcciones | IPv4 fija, máscara `/24`, puerta de enlace `192.168.1.1`, DNS `8.8.8.8` |
 
-## Repository structure
+## Estructura del repositorio
 
 ```
 small-office-it-lab/
 ├── README.md
 ├── docs/
-│   ├── 01-network-design.md
-│   ├── 02-user-account-lifecycle.md
-│   ├── 03-network-configuration.md
-│   ├── 04-process-management.md
-│   └── 05-end-user-guide-laptop-performance.md
-├── troubleshooting/
+│   ├── 01-network-design.md                    diseño de la red y presupuesto
+│   ├── 02-user-account-lifecycle.md            cuentas de usuario
+│   ├── 03-network-configuration.md             configuración de red
+│   ├── 04-process-management.md                procesos
+│   └── 05-end-user-guide-laptop-performance.md guía para el usuario
+├── troubleshooting/                            tickets de incidencias
 │   ├── README.md
 │   ├── TKT-001-ping-blocked-by-windows-firewall.md
 │   ├── TKT-002-new-localuser-parameter-errors.md
 │   └── TKT-003-invalid-login-shell.md
-└── assets/          screenshots and diagrams
+└── assets/                                     capturas y diagramas
 ```
 
-## What I would do differently
+## Qué haría distinto
 
-Looking back at the lab with a support mindset:
+Revisando el laboratorio con mentalidad de soporte:
 
-- **DHCP with reservations instead of all-static addressing.** 18 hand-typed addresses are 18 chances for a typo or a conflict.
-- **Isolate the lab.** Bridged mode put the VMs on my real home network. An *Internal Network* or *NAT Network* would avoid clashing with real devices on `192.168.1.0/24`.
-- **Keep the plan and the lab consistent.** The lab used `192.168.1.11` for Windows 2, which my own IP plan reserves for PC-02.
-- **Never type passwords on the command line.** `ConvertTo-SecureString "…" -AsPlainText` leaves the password in the PowerShell history. `Read-Host -AsSecureString` avoids that.
-- **Script repetitive admin work.** Creating 15 accounts by hand is where typos come from (see [TKT-003](troubleshooting/TKT-003-invalid-login-shell.md)).
-- **Capture the failure, not only the fix.** For TKT-001 I only kept screenshots of the successful tests.
+- **DHCP con reservas en vez de poner todas las IP a mano.** 18 direcciones escritas a mano son 18 ocasiones de equivocarse o de repetir una.
+- **Aislar el laboratorio.** El modo puente metió las máquinas en la red real de mi casa. Una *Red interna* o una *Red NAT* de VirtualBox evitaría choques con dispositivos reales de `192.168.1.0/24`.
+- **Que el plan y el laboratorio coincidan.** En el laboratorio usé `192.168.1.11` para Windows 2, una dirección que mi propio plan de IP reserva para el PC-02.
+- **No escribir nunca contraseñas en la línea de comandos.** `ConvertTo-SecureString "…" -AsPlainText` deja la contraseña en el historial de PowerShell. `Read-Host -AsSecureString` lo evita.
+- **Automatizar con scripts las tareas repetitivas.** Crear 15 cuentas a mano es lo que provoca errores (ver [TKT-003](troubleshooting/TKT-003-invalid-login-shell.md)).
+- **Capturar el fallo, no solo el arreglo.** Del TKT-001 solo guardé capturas de las pruebas que salieron bien.
 
-## About me
+## Sobre mí
 
-I'm Miguel Carrizo, a first-year ASIR student looking for my first role in **IT Support / Help Desk**.
-More projects on my [GitHub profile](https://github.com/miguelcarrizo) · [LinkedIn](https://www.linkedin.com/in/miguel-carrizo-it/)
+Soy Miguel Carrizo, estudiante de primero de ASIR, y busco mi primer trabajo en **Soporte IT / Help Desk**.
+Más proyectos en mi [perfil de GitHub](https://github.com/miguelcarrizo) · [LinkedIn](https://www.linkedin.com/in/miguel-carrizo-it/)

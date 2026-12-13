@@ -1,51 +1,51 @@
-# TKT-002 · `New-LocalUser` fails with parameter binding errors
+# TKT-002 · `New-LocalUser` da errores de parámetros
 
-| Field | Value |
+| Campo | Valor |
 |---|---|
-| Category | PowerShell / Windows local accounts |
-| Status | ✅ Resolved |
+| Categoría | PowerShell / cuentas locales de Windows |
+| Estado | ✅ Resuelto |
 
-← [Troubleshooting log](README.md)
+← [Registro de incidencias](README.md)
 
-## Summary
+## Resumen
 
-Creating a local user with "password never expires" and "user can't change password" in a single command failed three times with `ParameterBindingException`. Each failure had a different cause.
+Crear un usuario local con «la contraseña nunca caduca» y «el usuario no puede cambiar la contraseña» en un solo comando falló tres veces con `ParameterBindingException`. Cada fallo tenía una causa distinta.
 
-## Environment
+## Entorno
 
-Windows 11, PowerShell running as administrator, `Microsoft.PowerShell.LocalAccounts` cmdlets.
+Windows 11, PowerShell como administrador, comandos del módulo `Microsoft.PowerShell.LocalAccounts`.
 
-## Symptoms and diagnosis
+## Síntomas y diagnóstico
 
-| Attempt | Fragment of the command | Error | Cause |
+| Intento | Parte del comando | Error | Causa |
 |---|---|---|---|
-| 1 | `-PaswordNeverExpires $true` | `NamedParameterNotFound` | **Typo** in the parameter name (`Pasword`). |
-| 2 | `-PasswordNeverExpires $true -UserMayNotChangePassword $true` | `PositionalParameterNotFound … argument 'True'` | `-PasswordNeverExpires` is a **switch**: it takes no value, so `$true` is read as an extra positional argument. |
-| 3 | `-PasswordNeverExpires $true` | Same as #2 | Same cause. |
+| 1 | `-PaswordNeverExpires $true` | `NamedParameterNotFound` | **Errata** en el nombre del parámetro (`Pasword`). |
+| 2 | `-PasswordNeverExpires $true -UserMayNotChangePassword $true` | `PositionalParameterNotFound … argument 'True'` | `-PasswordNeverExpires` es un **interruptor**: no lleva valor, así que PowerShell interpreta `$true` como un argumento de más. |
+| 3 | `-PasswordNeverExpires $true` | El mismo que en el 2 | La misma causa. |
 
-I worked through it by taking the command apart and re-running it one parameter at a time until it stopped failing.
+Lo resolví desmontando el comando y volviéndolo a lanzar parámetro a parámetro hasta que dejó de fallar.
 
-## Resolution
+## Solución
 
-Use the switch on its own, and set "user may not change password" in a second step with `Set-LocalUser`:
+Usar el interruptor sin valor y poner «el usuario no puede cambiar la contraseña» en un segundo paso con `Set-LocalUser`:
 
 ```powershell
 New-LocalUser -Name "Santi" -Password (ConvertTo-SecureString "<redacted>" -AsPlainText -Force) -PasswordNeverExpires
 Set-LocalUser -Name "Santi" -UserMayChangePassword $false
 ```
 
-`New-LocalUser` also has its own switch for this, `-UserMayNotChangePassword`, so both settings fit in one command when it is written without `$true`.
+`New-LocalUser` también tiene su propio interruptor para esto, `-UserMayNotChangePassword`, así que las dos opciones caben en un solo comando si se escriben sin `$true`.
 
-## Verification
+## Comprobación
 
 ```powershell
 Get-LocalUser -Name "Santi" | Format-List Name, Enabled, PasswordNeverExpires, UserMayChangePassword
 ```
 
-`UserMayChangePassword : False` for all six users.
+`UserMayChangePassword : False` en los seis usuarios.
 
-## Notes
+## Notas
 
-- **Read the error category, not just the message.** `NamedParameterNotFound` means the parameter doesn't exist (usually a typo). `PositionalParameterNotFound` means an extra value with nowhere to go (often a value passed to a switch). The syntax for passing a value to a switch is `-Switch:$true`.
-- `Get-Help New-LocalUser -Parameter *` lists every parameter and shows which ones are switches.
-- Typing the password inside the command leaves it in the PowerShell history. `Read-Host -AsSecureString` avoids that.
+- **Leer el tipo de error, no solo el mensaje.** `NamedParameterNotFound` significa que el parámetro no existe (casi siempre, una errata). `PositionalParameterNotFound` significa que sobra un valor que no tiene dónde ir (a menudo, un valor puesto a un interruptor). Si hace falta dar valor a un interruptor, se escribe `-Interruptor:$true`.
+- `Get-Help New-LocalUser -Parameter *` lista todos los parámetros e indica cuáles son interruptores.
+- Escribir la contraseña dentro del comando la deja en el historial de PowerShell. `Read-Host -AsSecureString` lo evita.

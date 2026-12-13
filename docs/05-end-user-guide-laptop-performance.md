@@ -1,35 +1,33 @@
-# 05 · End-user guide: keep your laptop fast and your battery lasting
+# 05 · Guía para el usuario: que el portátil vaya rápido y la batería dure más
 
-*Written for non-technical staff at Xipiron's Games. No admin rights needed.*
+*Escrita para el personal no técnico de Xipiron's Games. No hacen falta permisos de administrador.*
 
-← [Back to README](../README.md)
-
----
-
-## 1. Better performance
-
-- **Uninstall programs you don't use.** They take up space and some run in the background.
-- **Limit startup apps.** Many programs start with Windows and slow down boot. Turn off the ones you don't need: *Task Manager → Startup apps*.
-- **Install Windows updates.** They fix bugs and security issues.
-- **Restart now and then.** A restart closes processes left running and frees memory.
-
-## 2. Use fewer resources
-
-- **Close apps you aren't using.** Open programs use RAM and CPU.
-- **Check background apps.** Some keep running even when you're not using them.
-- **Free up disk space.** Delete temporary files and anything you no longer need.
-- **Don't keep dozens of browser tabs open.** Each tab uses memory, especially heavy web pages.
-
-## 3. Longer battery life
-
-- **Lower screen brightness.** The screen is one of the biggest power users.
-- **Turn on Energy saver** when you're on battery.
-- **Unplug USB devices** you aren't using.
-- **Turn off Bluetooth and Wi-Fi** when you don't need them.
-- **Let the screen turn off sooner** when the laptop is idle.
+← [Volver al inicio](../README.md)
 
 ---
 
-**Still slow after all this?** Open a ticket with IT and tell us: when it started, what you were doing, and whether it happens every time.
+## 1. Mejor rendimiento
 
-*(Translated and lightly edited from my original Spanish guide.)*
+- **Desinstala los programas que no uses.** Ocupan espacio y algunos se quedan funcionando en segundo plano.
+- **Limita los programas que arrancan al encender.** Muchos se abren solos con Windows y hacen que tarde más en arrancar. Desactiva los que no necesites en *Administrador de tareas → Aplicaciones de arranque*.
+- **Instala las actualizaciones de Windows.** Corrigen fallos y problemas de seguridad.
+- **Reinicia de vez en cuando.** Al reiniciar se cierran los procesos que se habían quedado abiertos y se libera memoria.
+
+## 2. Gastar menos recursos
+
+- **Cierra los programas que no estés usando.** Los programas abiertos consumen memoria y procesador.
+- **Revisa las aplicaciones en segundo plano.** Algunas siguen funcionando aunque no las estés usando.
+- **Libera espacio en el disco.** Borra archivos temporales y lo que ya no necesites.
+- **No tengas decenas de pestañas abiertas en el navegador.** Cada pestaña gasta memoria, sobre todo las webs pesadas.
+
+## 3. Que la batería dure más
+
+- **Baja el brillo de la pantalla.** Es de lo que más batería gasta.
+- **Activa el Ahorro de energía** cuando estés con batería.
+- **Desconecta los dispositivos USB** que no estés usando.
+- **Apaga el Bluetooth y el wifi** cuando no los necesites.
+- **Haz que la pantalla se apague antes** cuando el portátil está inactivo.
+
+---
+
+**¿Sigue yendo lento después de todo esto?** Abre un ticket con el departamento de IT y cuéntanos cuándo empezó, qué estabas haciendo y si pasa siempre.

@@ -1,51 +1,51 @@
-# 03 · Network configuration and connectivity testing
+# 03 · Configuración de red y pruebas de conexión
 
-**Goal:** put two Ubuntu VMs and two Windows 11 VMs on the same network with static IPv4 settings, and prove they can reach each other in both directions.
+**Objetivo:** poner dos máquinas Ubuntu y dos Windows 11 en la misma red con direcciones IP fijas y demostrar que se comunican en los dos sentidos.
 
-← [Back to README](../README.md)
+← [Volver al inicio](../README.md)
 
 ---
 
-## 1. VirtualBox adapters
+## 1. Adaptadores de VirtualBox
 
-The Ubuntu VMs use a **bridged adapter** on the host's physical NIC (Realtek 2.5GbE). With a bridged adapter each VM appears on the physical network as its own device, so the VMs can talk to each other directly.
-Because the second machine is a clone, I checked that the **MAC addresses are different**. Duplicate MACs on one network segment cause erratic connectivity.
+Las máquinas Ubuntu usan un **adaptador puente** sobre la tarjeta de red física del PC (Realtek 2.5GbE). Así cada máquina aparece en la red como un equipo más y pueden hablar entre ellas directamente.
+Como la segunda máquina es un clon, comprobé que las **direcciones MAC fueran distintas**. Dos MAC iguales en la misma red provocan cortes de conexión aleatorios.
 
-![VirtualBox bridged adapter](../assets/network/virtualbox-bridged-adapter.png)
+![Adaptador puente en VirtualBox](../assets/network/virtualbox-bridged-adapter.png)
 
-## 2. Addressing
+## 2. Direcciones
 
-| Host | IPv4 | Mask | Gateway | DNS |
+| Equipo | IPv4 | Máscara | Puerta de enlace | DNS |
 |---|---|---|---|---|
 | Ubuntu 1 | 192.168.1.6 | 255.255.255.0 | 192.168.1.1 | 8.8.8.8 |
 | Ubuntu 2 | 192.168.1.8 | 255.255.255.0 | 192.168.1.1 | 8.8.8.8 |
 | Windows 1 | 192.168.1.9 | 255.255.255.0 | 192.168.1.1 | 8.8.8.8 |
 | Windows 2 | 192.168.1.11 | 255.255.255.0 | 192.168.1.1 | 8.8.8.8 |
 
-**Ubuntu:** in GNOME Settings → Network → Wired → IPv4, method *Manual* (NetworkManager). Verified with `ip addr` / `ip -4 addr show enp0s3` and `ip route` (default route via `192.168.1.1`).
+**Ubuntu:** en Configuración de GNOME → Red → Cableada → IPv4, método *Manual*. Comprobado con `ip addr` / `ip -4 addr show enp0s3` y `ip route` (ruta por defecto a través de `192.168.1.1`).
 
-![Ubuntu static IPv4](../assets/network/ubuntu1-static-ipv4.png)
+![IP fija en Ubuntu](../assets/network/ubuntu1-static-ipv4.png)
 
-**Windows:** in the *Internet Protocol Version 4 (TCP/IPv4)* properties of the adapter. Verified with `ipconfig`.
+**Windows:** en las propiedades de *Protocolo de Internet versión 4 (TCP/IPv4)* del adaptador. Comprobado con `ipconfig`.
 
-**About `8.8.8.8`:** it is Google's public DNS resolver. DNS translates names such as `www.google.com` into IP addresses. Without a working DNS server, the machines could reach IPs but not names.
+**Qué es `8.8.8.8`:** el servidor DNS público de Google. El DNS traduce nombres como `www.google.com` a direcciones IP. Sin un DNS que funcione, los equipos llegarían a las IP pero no a los nombres de las webs.
 
-## 3. Connectivity matrix
+## 3. Pruebas de conexión
 
-| From → To | Command | Result |
+| Desde → Hacia | Comando | Resultado |
 |---|---|---|
-| Ubuntu 1 → Ubuntu 2 | `ping -c 4 192.168.1.8` | 4/4 received, 0 % loss, avg 1.74 ms |
-| Ubuntu 2 → Ubuntu 1 | `ping -c 4 192.168.1.6` | 4/4 received, 0 % loss |
-| Windows 1 → Windows 2 | `ping 192.168.1.11` | **First 100 % loss**, then 4/4 after the fix ([TKT-001](../troubleshooting/TKT-001-ping-blocked-by-windows-firewall.md)) |
-| Windows 2 → Windows 1 | `ping 192.168.1.9` | 4/4 received, 0 % loss, < 1 ms |
+| Ubuntu 1 → Ubuntu 2 | `ping -c 4 192.168.1.8` | 4 de 4 recibidos, 0 % de pérdida, media de 1,74 ms |
+| Ubuntu 2 → Ubuntu 1 | `ping -c 4 192.168.1.6` | 4 de 4 recibidos, 0 % de pérdida |
+| Windows 1 → Windows 2 | `ping 192.168.1.11` | **Al principio, 100 % de pérdida**; después del arreglo, 4 de 4 ([TKT-001](../troubleshooting/TKT-001-ping-blocked-by-windows-firewall.md)) |
+| Windows 2 → Windows 1 | `ping 192.168.1.9` | 4 de 4 recibidos, 0 % de pérdida, menos de 1 ms |
 
-![Ubuntu 1 to Ubuntu 2](../assets/network/ping-ubuntu1-to-ubuntu2.png)
-![Windows 1 to Windows 2 after the fix](../assets/network/ping-win1-to-win2.png)
-![Windows 2 to Windows 1](../assets/network/ping-win2-to-win1.png)
+![Ubuntu 1 a Ubuntu 2](../assets/network/ping-ubuntu1-to-ubuntu2.png)
+![Windows 1 a Windows 2 después del arreglo](../assets/network/ping-win1-to-win2.png)
+![Windows 2 a Windows 1](../assets/network/ping-win2-to-win1.png)
 
-## 4. Command-line equivalents (reference)
+## 4. Lo mismo por comandos (como referencia)
 
-In the lab I used the graphical tools. These are the equivalent commands I would use to script or document the same configuration. They were **not** part of the original lab:
+En el laboratorio usé las ventanas de configuración. Estos son los comandos equivalentes que usaría para automatizar o documentar la misma configuración. **No** formaban parte del laboratorio original:
 
 ```bash
 # Ubuntu (NetworkManager)
@@ -55,12 +55,12 @@ nmcli connection up "Wired connection 1"
 ```
 
 ```powershell
-# Windows (run as administrator)
+# Windows (como administrador)
 New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.1.9 -PrefixLength 24 -DefaultGateway 192.168.1.1
 Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 8.8.8.8
 ```
 
-## 5. What I would change
+## 5. Qué cambiaría
 
-- **Isolation:** bridged mode places the lab on my home LAN, which also uses `192.168.1.0/24`. A VirtualBox *Internal Network* or *NAT Network* would avoid conflicts with real devices and with the home router's DHCP pool.
-- **Test in layers:** next time I'll check the address (`ipconfig` / `ip addr`), then the gateway, then the other host, then a name (`nslookup`), in that order, and record each result. That shows which layer fails, not just *that* something fails.
+- **Aislar el laboratorio:** el modo puente mete el laboratorio en la red de mi casa, que también usa `192.168.1.0/24`. Una *Red interna* o una *Red NAT* de VirtualBox evitaría choques con dispositivos reales y con el DHCP del router de casa.
+- **Probar por capas:** la próxima vez comprobaré en este orden la dirección del equipo (`ipconfig` / `ip addr`), la puerta de enlace, el otro equipo y un nombre (`nslookup`), y apuntaré cada resultado. Así se ve en qué paso falla, no solo *que* algo falla.

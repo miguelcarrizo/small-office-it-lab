@@ -1,93 +1,93 @@
-# 01 · Network design and hardware proposal
+# 01 · Diseño de la red y propuesta de equipos
 
-**Goal:** equip a new 6-room office for Xipiron's Games with workstations, a printer and a wired + wireless network, within a fixed budget per device.
+**Objetivo:** equipar la nueva oficina de 6 salas de Xipiron's Games con ordenadores, una impresora y una red con cable y wifi, sin pasarse del presupuesto fijado para cada equipo.
 
-← [Back to README](../README.md)
+← [Volver al inicio](../README.md)
 
 ---
 
-## 1. Requirements
+## 1. Necesidades
 
-| Item | Requirement |
+| Elemento | Requisito |
 |---|---|
-| Desktops (×11) | Office work (browser, office suite, email). Budget **≤ 550 €** each. |
-| Laptops (×5) | Multimedia and light editing, **Ethernet and Wi-Fi**. Budget **≤ 450 €** each. |
-| Printer | Shared by the whole office. |
-| Network | Router for Internet access, switch for the wired desktops, Wi-Fi for laptops. |
-| Site constraint | Office in an industrial estate: **high electromagnetic interference (EMI)**. |
+| Sobremesas (×11) | Trabajo de oficina (navegador, ofimática, correo). Presupuesto **≤ 550 €** cada uno. |
+| Portátiles (×5) | Multimedia y edición ligera, con **cable de red y wifi**. Presupuesto **≤ 450 €** cada uno. |
+| Impresora | Compartida por toda la oficina. |
+| Red | Router para salir a Internet, switch para los sobremesas con cable y wifi para los portátiles. |
+| Condición del local | Oficina en un polígono industrial: **muchas interferencias electromagnéticas**. |
 
-## 2. Hardware choices and why
+## 2. Equipos elegidos y por qué
 
-### Desktop (537.50 € — 12.50 € under budget)
+### Sobremesa (537,50 €, 12,50 € por debajo del presupuesto)
 
-| Component | Choice | Reason |
+| Componente | Elección | Motivo |
 |---|---|---|
-| CPU | AMD Ryzen 5 3400G (4C/8T, Radeon Vega 11) | Enough for office work; integrated graphics saves the cost of a GPU. |
-| Motherboard | ASUS PRIME A520M-K | Compatible with the CPU; 2 DDR4 slots for dual channel; M.2 slot; HDMI and Ethernet. |
-| RAM | 16 GB (2 × 8 GB) Silicon Power DDR4 | Two modules for dual channel; comfortable multitasking. |
-| Storage | Kingston NV3 1 TB M.2 SSD | Much faster than an HDD; 1 TB avoids storage becoming a limit. |
-| Monitor | Alurin 23.8" IPS, 1920×1080, 120 Hz | Size and resolution suited to documents and spreadsheets; IPS viewing angles. |
-| Keyboard / mouse | Basic models | Budget goes to parts that affect performance; easy to upgrade later. |
+| Procesador | AMD Ryzen 5 3400G (4 núcleos / 8 hilos, gráfica Radeon Vega 11) | Suficiente para ofimática; la gráfica integrada ahorra comprar una tarjeta gráfica. |
+| Placa base | ASUS PRIME A520M-K | Compatible con el procesador; 2 ranuras DDR4 para doble canal; ranura M.2; HDMI y red. |
+| RAM | 16 GB (2 × 8 GB) Silicon Power DDR4 | Dos módulos para doble canal; trabajar con varios programas abiertos sin problema. |
+| Disco | SSD M.2 Kingston NV3 de 1 TB | Mucho más rápido que un disco duro tradicional; con 1 TB el espacio no será un límite. |
+| Monitor | Alurin 23,8" IPS, 1920×1080, 120 Hz | Tamaño y resolución adecuados para documentos y hojas de cálculo; buena visión desde los lados. |
+| Teclado y ratón | Modelos básicos | El dinero va a las piezas que afectan al rendimiento; se pueden cambiar más adelante. |
 
-### Laptop (399.99 € — 50.01 € under budget)
+### Portátil (399,99 €, 50,01 € por debajo del presupuesto)
 
-AMDEVPRO 16: Intel Core i5-8300H (4C/8T, 45 W), 16 GB RAM in 2 slots (upgradeable), 512 GB M.2 SSD, Intel UHD 630, 16" 1920×1080, **Gigabit RJ45 + Wi-Fi 5**, USB-C, HDMI 2.0, Windows 11 Pro.
-Integrated graphics are enough for the stated use (multimedia and light editing, not gaming or professional editing).
+AMDEVPRO 16: Intel Core i5-8300H (4 núcleos / 8 hilos, 45 W), 16 GB de RAM en 2 ranuras (ampliable), SSD M.2 de 512 GB, gráfica Intel UHD 630, pantalla de 16" a 1920×1080, **red Gigabit por cable y wifi 5**, USB-C, HDMI 2.0 y Windows 11 Pro.
+La gráfica integrada basta para el uso previsto (multimedia y edición ligera, no juegos ni edición profesional).
 
-### Network and printing
+### Red e impresión
 
-| Device | Choice | Reason |
+| Equipo | Elección | Motivo |
 |---|---|---|
-| Printer | Brother HL-L2445DW (mono laser) | Ethernet for the switch, automatic duplex, 32 ppm, 250-sheet tray. |
-| Router | TP-Link Archer AX23 | Wi-Fi 6 (AX1800) for the laptops, 1 WAN + 4 LAN Gigabit ports, WPA3. |
-| Switch | TP-Link TL-SG1024 | 24 Gigabit ports for 11 desktops + printer + uplink with room to grow; unmanaged plug-and-play. |
+| Impresora | Brother HL-L2445DW (láser en blanco y negro) | Conexión por cable al switch, impresión a doble cara automática, 32 páginas por minuto, bandeja de 250 hojas. |
+| Router | TP-Link Archer AX23 | Wifi 6 (AX1800) para los portátiles, 1 puerto WAN + 4 LAN Gigabit, seguridad WPA3. |
+| Switch | TP-Link TL-SG1024 | 24 puertos Gigabit para 11 sobremesas + impresora + router, con margen para crecer; no necesita configuración. |
 
-## 3. Budget
+## 3. Presupuesto
 
-| Equipment | Qty | Unit price | Total |
+| Equipo | Unidades | Precio unitario | Total |
 |---|---:|---:|---:|
-| Desktop | 11 | 537.50 € | 5,912.50 € |
-| Laptop | 5 | 399.99 € | 1,999.95 € |
-| Laser printer | 1 | 139.00 € | 139.00 € |
-| Router | 1 | 61.98 € | 61.98 € |
-| Switch | 1 | 90.99 € | 90.99 € |
-| **Total** | | | **8,204.42 €** |
+| Sobremesa | 11 | 537,50 € | 5.912,50 € |
+| Portátil | 5 | 399,99 € | 1.999,95 € |
+| Impresora láser | 1 | 139,00 € | 139,00 € |
+| Router | 1 | 61,98 € | 61,98 € |
+| Switch | 1 | 90,99 € | 90,99 € |
+| **Total** | | | **8.204,42 €** |
 
-Savings against the per-device budget: 137.50 € on desktops and 250.05 € on laptops. That covered the printer, which had no budget line of its own.
-Cabling is not included.
+Ahorro frente al presupuesto por equipo: 137,50 € en los sobremesas y 250,05 € en los portátiles. Con eso se cubrió la impresora, que no tenía partida propia.
+El cableado no está incluido.
 
-## 4. Physical topology
+## 4. Plano físico de la red
 
-Star topology: every desktop is cabled through the walls to a **24-port switch in the HR room**, the most central room. The router and the printer sit in Reception, at the centre of the floor plan. Laptops connect over Wi-Fi.
+Topología en estrella: cada sobremesa va cableado por las paredes hasta un **switch de 24 puertos en la sala de RR. HH.**, la más céntrica. El router y la impresora están en Recepción, en el centro de la planta. Los portátiles se conectan por wifi.
 
-![Physical topology](../assets/design/physical-topology.png)
+![Topología física](../assets/design/physical-topology.png)
 
-## 5. Logical topology and IP plan
+## 5. Esquema lógico y plan de direcciones IP
 
-One flat network, `192.168.1.0/24`, static addresses grouped by device type:
+Una sola red, `192.168.1.0/24`, con direcciones fijas agrupadas por tipo de equipo:
 
-| Range | Devices |
+| Rango | Equipos |
 |---|---|
-| `192.168.1.1` | Router / default gateway |
-| `192.168.1.10` – `.20` | PC-01 … PC-11 (desktops) |
-| `192.168.1.21` – `.25` | PORT-01 … PORT-05 (laptops) |
-| `192.168.1.26` | Network printer |
+| `192.168.1.1` | Router / puerta de enlace |
+| `192.168.1.10` – `.20` | PC-01 … PC-11 (sobremesas) |
+| `192.168.1.21` – `.25` | PORT-01 … PORT-05 (portátiles) |
+| `192.168.1.26` | Impresora de red |
 
-![Logical topology](../assets/design/logical-topology.png)
+![Topología lógica](../assets/design/logical-topology.png)
 
-## 6. Cabling under EMI
+## 6. Cableado con interferencias
 
-The office is in an industrial estate with machinery and electrical installations nearby, so I chose **shielded twisted pair (STP), Cat 6**. The shielding reduces the noise induced on the conductors, which keeps links stable where unshielded cable (UTP) would pick up interference.
+La oficina está en un polígono con maquinaria e instalaciones eléctricas cerca, así que elegí **cable de par trenzado apantallado (STP) de categoría 6**. El apantallado reduce el ruido que se mete en los cables y mantiene estable la conexión donde un cable sin apantallar (UTP) recogería interferencias.
 
-## 7. Review notes (added for this repository)
+## 7. Notas de revisión (añadidas para este repositorio)
 
-Re-reading my original proposal, I found these issues:
+Releyendo mi propuesta original encontré estos fallos:
 
-- **Price mismatch.** The printer is quoted at 141.99 € in the text and 139.00 € in the budget table. With 141.99 € the total would be 8,207.41 €.
-- **RAM type to double-check.** The laptop listing says "16 GB DDR3", but the i5-8300H supports DDR4 (and LPDDR3). The spec should be confirmed with the manufacturer before ordering.
-- **Static addressing for everything** works, but DHCP with reservations would be easier to maintain, and leaving the laptops on DHCP would make more sense.
-- **Single flat network.** A guest Wi-Fi network separated from the office network would be a sensible next step.
+- **Precio que no cuadra.** La impresora aparece a 141,99 € en el texto y a 139,00 € en la tabla del presupuesto. Con 141,99 € el total sería 8.207,41 €.
+- **Tipo de RAM por confirmar.** La ficha del portátil dice «16 GB DDR3», pero el i5-8300H admite DDR4 (y LPDDR3). Habría que confirmarlo con el fabricante antes de comprar.
+- **Todas las direcciones fijas** funciona, pero DHCP con reservas sería más fácil de mantener, y tendría más sentido dejar los portátiles en DHCP.
+- **Una sola red para todo.** Separar una wifi de invitados de la red de la oficina sería el siguiente paso lógico.
 
-## Tools used
+## Herramientas usadas
 
-Dia (topology diagrams), Canva (catalogue sheets for the client), Microsoft Word. As noted in my original submission, ChatGPT was used to format the budget table from my own figures.
+Dia (diagramas de red), Canva (fichas de los equipos para el cliente) y Microsoft Word. Como indiqué en la entrega original, usé ChatGPT para dar formato a la tabla del presupuesto a partir de mis propias cifras.

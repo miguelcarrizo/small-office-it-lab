@@ -1,30 +1,30 @@
-# 02 · User account lifecycle on Ubuntu and Windows 11
+# 02 · Altas, cambios y bajas de usuarios en Ubuntu y Windows 11
 
-**Goal:** create the company's users and groups, then handle the changes that happen in any real office: people who join, change team, go on leave or leave the company. Done on Ubuntu from the terminal and on Windows 11 with PowerShell, plus two policies applied through the Windows Registry.
+**Objetivo:** crear los usuarios y grupos de la empresa y gestionar los cambios que ocurren en cualquier oficina real: gente que entra, que cambia de departamento, que se coge una excedencia o que se va. Hecho en Ubuntu desde el terminal y en Windows 11 con PowerShell, más dos políticas aplicadas con el Registro de Windows.
 
-← [Back to README](../README.md)
+← [Volver al inicio](../README.md)
 
-> Passwords were set during the lab and are **not** published here. Screenshots that showed them have been left out.
+> Las contraseñas se pusieron durante el laboratorio y **no** se publican aquí. Las capturas que las mostraban se han dejado fuera.
 
 ---
 
-## The events handled
+## Los casos resueltos
 
-| Event | Ubuntu | Windows 11 |
+| Caso | Ubuntu | Windows 11 |
 |---|---|---|
-| **Joiners**: create departments and staff | 5 groups, 9 users | 3 groups, 6 users |
-| **Privileged accounts** | — | Santi and Marta added to *Administradores* |
-| **Mover**: changes department | Riki: Sonido → Recepcionista | Juanca: Vigilancia → Gerencia |
-| **Temporary leave**: disable, don't delete | Montse (sabbatical): account locked | — |
-| **Leavers**: remove access | Chema deleted | Agus, David and Jose deleted |
-| **Clean-up** | Empty group *Sonido* deleted | Empty group *Administración* deleted |
-| **Password policy** | John: min 30 / max 90 days, warning 1 day before | Passwords never expire, users can't change them (as specified) |
+| **Altas**: crear departamentos y empleados | 5 grupos, 9 usuarios | 3 grupos, 6 usuarios |
+| **Cuentas con permisos de administrador** | — | Santi y Marta añadidos a *Administradores* |
+| **Cambio de departamento** | Riki: Sonido → Recepcionista | Juanca: Vigilancia → Gerencia |
+| **Baja temporal**: desactivar, no borrar | Montse (año sabático): cuenta bloqueada | — |
+| **Bajas**: quitar el acceso | Chema eliminado | Agus, David y Jose eliminados |
+| **Limpieza** | Grupo vacío *Sonido* eliminado | Grupo vacío *Administración* eliminado |
+| **Política de contraseñas** | John: mínimo 30 días y máximo 90 entre cambios, aviso 1 día antes | Las contraseñas no caducan y los usuarios no pueden cambiarlas (según el enunciado) |
 
 ---
 
-## Part 1 · Ubuntu
+## Parte 1 · Ubuntu
 
-### Groups and users
+### Grupos y usuarios
 
 ```bash
 sudo groupadd RRHH
@@ -33,61 +33,61 @@ sudo groupadd Actores
 sudo groupadd Sonido
 sudo groupadd Recepcionista
 
-# -m creates the home directory, -g sets the primary group, -s the login shell
+# -m crea la carpeta personal, -g pone el grupo principal y -s el intérprete de comandos
 sudo useradd -m -g RRHH -s /bin/bash Anita
 sudo useradd -m -g Creativo -s /bin/bash MiguelCarrizo
-# … same pattern for the other users
+# … igual para el resto de usuarios
 
-sudo passwd Anita        # password set interactively for each user
+sudo passwd Anita        # contraseña puesta a mano para cada usuario
 
-getent group RRHH Creativo Actores Sonido Recepcionista   # verify
+getent group RRHH Creativo Actores Sonido Recepcionista   # comprobar
 getent passwd Anita Pepeluis John MiguelCarrizo Miguel Carlos Riki Chema Montse
 ```
 
 ![groupadd](../assets/accounts/linux-groupadd.png)
-![getent users and groups](../assets/accounts/linux-getent-users.png)
+![getent con usuarios y grupos](../assets/accounts/linux-getent-users.png)
 
-> Look closely at John's line: his shell is `/in/bash`. See [TKT-003](../troubleshooting/TKT-003-invalid-login-shell.md).
+> Fíjate en la línea de John: su intérprete es `/in/bash`, que no existe. Ver [TKT-003](../troubleshooting/TKT-003-invalid-login-shell.md).
 
-### Mover: Riki joins Reception
+### Cambio de departamento: Riki pasa a Recepción
 
 ```bash
-sudo usermod -g Recepcionista Riki   # change primary group
+sudo usermod -g Recepcionista Riki   # cambia el grupo principal
 groups Riki
 id Riki
 ```
 
 ![usermod](../assets/accounts/linux-usermod-mover.png)
 
-### Temporary leave: lock Montse's account without deleting it
+### Baja temporal: bloquear la cuenta de Montse sin borrarla
 
 ```bash
-sudo usermod -L Montse     # lock the password (prefixes the hash with "!")
-sudo passwd -S Montse      # status "L" = locked
+sudo usermod -L Montse     # bloquea la contraseña (pone "!" delante del hash)
+sudo passwd -S Montse      # estado "L" = bloqueada
 ```
 
 ![usermod -L](../assets/accounts/linux-lock-account.png)
 
-Locking keeps the user's home directory, files and group memberships, so the account can be reactivated with `usermod -U` when she comes back.
+Al bloquear se conservan su carpeta, sus archivos y sus grupos, así que la cuenta se puede reactivar con `usermod -U` cuando vuelva.
 
-### Leaver: Chema leaves the company, and the empty group is removed
+### Baja: Chema deja la empresa y se borra el grupo que queda vacío
 
 ```bash
 sudo deluser Chema
-id Chema                   # "no such user"
+id Chema                   # "no such user" = ya no existe
 sudo groupdel Sonido
-getent group Sonido        # no output = gone
+getent group Sonido        # sin resultado = eliminado
 ```
 
 ![deluser](../assets/accounts/linux-deluser-leaver.png)
 ![groupdel](../assets/accounts/linux-groupdel.png)
 
-### Password ageing policy for John
+### Caducidad de la contraseña de John
 
-Configured with `chage` (minimum 30 days between changes, maximum 90 days, warning 1 day before expiry) and verified with `chage -l`:
+Configurada con `chage` (mínimo 30 días entre cambios, máximo 90 días, aviso 1 día antes de caducar) y comprobada con `chage -l`:
 
 ```bash
-sudo chage -m 30 -M 90 -W 1 John   # equivalent command for the values shown below
+sudo chage -m 30 -M 90 -W 1 John   # comando equivalente para los valores que se ven abajo
 sudo chage -l John
 ```
 
@@ -95,22 +95,22 @@ sudo chage -l John
 
 ---
 
-## Part 2 · Windows 11 with PowerShell
+## Parte 2 · Windows 11 con PowerShell
 
-### Users
+### Usuarios
 
 ```powershell
 New-LocalUser -Name "Santi" -Password (ConvertTo-SecureString "<redacted>" -AsPlainText -Force) -PasswordNeverExpires
 Set-LocalUser -Name "Santi" -UserMayChangePassword $false
-# … same for Jose, Juanca, Agus, David and Marta
+# … igual para Jose, Juanca, Agus, David y Marta
 
 Get-LocalUser | Where-Object { $_.Name -in @("Santi","Jose","Juanca","Agus","David","Marta") } |
     Format-Table Name, Enabled, PasswordNeverExpires, UserMayChangePassword -AutoSize
 ```
 
-My first attempts to do all of this in a single `New-LocalUser` command failed. The errors and how I fixed them are in [TKT-002](../troubleshooting/TKT-002-new-localuser-parameter-errors.md).
+Mis primeros intentos de hacerlo todo en un solo comando `New-LocalUser` dieron error. Los errores y cómo los resolví están en [TKT-002](../troubleshooting/TKT-002-new-localuser-parameter-errors.md).
 
-### Groups and membership
+### Grupos y miembros
 
 ```powershell
 New-LocalGroup -Name "Gerencia"
@@ -121,18 +121,18 @@ Add-LocalGroupMember -Group "Gerencia"       -Member "Santi","Marta"
 Add-LocalGroupMember -Group "Vigilancia"     -Member "Jose","Juanca"
 Add-LocalGroupMember -Group "Administración" -Member "Agus","David"
 
-# Santi and Marta are administrators
+# Santi y Marta son administradores
 Add-LocalGroupMember -Group "Administradores" -Member "Santi","Marta"
 ```
 
-![Group membership](../assets/accounts/windows-add-groupmember.png)
-![Administrators](../assets/accounts/windows-administrators.png)
+![Miembros de los grupos](../assets/accounts/windows-add-groupmember.png)
+![Administradores](../assets/accounts/windows-administrators.png)
 
-> On a Spanish Windows the built-in group is called *Administradores*. In a script meant for any language, the well-known SID `S-1-5-32-544` is safer: `Add-LocalGroupMember -SID "S-1-5-32-544" -Member "Santi"`.
+> En un Windows en español el grupo se llama *Administradores*; en inglés, *Administrators*. Para que un script funcione en cualquier idioma es mejor usar su identificador fijo, `S-1-5-32-544`: `Add-LocalGroupMember -SID "S-1-5-32-544" -Member "Santi"`.
 
-### Leavers and clean-up
+### Bajas y limpieza
 
-Agus and David misused the company card and left. Their accounts were removed, and with them the now-empty *Administración* group:
+Agus y David hicieron un mal uso de la tarjeta de empresa y se fueron. Se eliminaron sus cuentas y, con ellas, el grupo *Administración*, que quedó vacío:
 
 ```powershell
 Remove-LocalUser -Name "Agus"
@@ -140,60 +140,60 @@ Remove-LocalUser -Name "David"
 Remove-LocalGroup -Name "Administración"
 ```
 
-![Leavers](../assets/accounts/windows-remove-leavers.png)
+![Bajas](../assets/accounts/windows-remove-leavers.png)
 
-### Mover: Juanca is promoted from Vigilancia to Gerencia
+### Cambio de departamento: Juanca asciende de Vigilancia a Gerencia
 
 ```powershell
 Remove-LocalGroupMember -Group "Vigilancia" -Member "Juanca"
 Add-LocalGroupMember    -Group "Gerencia"   -Member "Juanca"
 ```
 
-![Mover](../assets/accounts/windows-mover-juanca.png)
+![Cambio de departamento](../assets/accounts/windows-mover-juanca.png)
 
-Finally Jose left (`Remove-LocalUser -Name "Jose"`). End state: *Gerencia* = Juanca, Marta, Santi; *Vigilancia* empty; *Administración* removed.
+Por último se fue Jose (`Remove-LocalUser -Name "Jose"`). Estado final: *Gerencia* = Juanca, Marta y Santi; *Vigilancia* vacío; *Administración* eliminado.
 
 ---
 
-## Part 3 · Policies through the Windows Registry
+## Parte 3 · Políticas con el Registro de Windows
 
-### Legal notice shown before logon (machine-wide)
+### Aviso legal antes de iniciar sesión (para todo el equipo)
 
-Key: `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`
+Clave: `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`
 
-| Value | Type | Data |
+| Valor | Tipo | Dato |
 |---|---|---|
 | `legalnoticecaption` | REG_SZ | `Xipiron'sGame \| Miguel Carrizo` |
 | `legalnoticetext` | REG_SZ | `Xipiron'sGame \| Miguel Carrizo` |
 
-![Registry legal notice](../assets/accounts/registry-legalnotice.png)
-![Logon notice result](../assets/accounts/registry-legalnotice-result.png)
+![Aviso legal en el Registro](../assets/accounts/registry-legalnotice.png)
+![Resultado al iniciar sesión](../assets/accounts/registry-legalnotice-result.png)
 
-### Block the Display settings (current user)
+### Bloquear la configuración de pantalla (solo para el usuario actual)
 
-Key: `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\System` → `NoDispCPL` = `1` (REG_DWORD).
-The `System` key did not exist under `Policies` for this user, so I created it first.
+Clave: `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\System` → `NoDispCPL` = `1` (REG_DWORD).
+La clave `System` no existía dentro de `Policies` para este usuario, así que la creé primero.
 
 ![NoDispCPL](../assets/accounts/registry-nodispcpl.png)
 
-Result: Settings shows *"Some settings are managed by your organization"*, and resolution and orientation are greyed out.
+Resultado: Configuración avisa de que la organización administra algunas opciones, y la resolución y la orientación aparecen en gris, sin poder cambiarse.
 
-![Display settings locked](../assets/accounts/registry-nodispcpl-result.png)
+![Configuración de pantalla bloqueada](../assets/accounts/registry-nodispcpl-result.png)
 
-The same changes can be made from the command line, which is easier to repeat and to document (I made them with Registry Editor in the lab):
+Los mismos cambios se pueden hacer desde la línea de comandos, que es más fácil de repetir y de documentar (en el laboratorio los hice con el Editor del Registro):
 
 ```bat
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v legalnoticecaption /t REG_SZ /d "Xipiron'sGame | Miguel Carrizo" /f
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v NoDispCPL /t REG_DWORD /d 1 /f
 ```
 
-`reg add` also creates any missing keys along the path, so the missing `System` key would not have been a problem.
+`reg add` también crea las claves que falten por el camino, así que la clave `System` que faltaba no habría sido un problema.
 
 ---
 
-## Takeaways
+## Conclusiones
 
-- **Disable before you delete.** Locking keeps data and access history and can be undone; deleting cannot.
-- **Clean up after leavers.** Empty groups and orphaned accounts are how permissions drift over time.
-- **Verify every change** (`getent`, `id`, `Get-LocalGroupMember`) instead of assuming the command worked. That habit is what caught [TKT-003](../troubleshooting/TKT-003-invalid-login-shell.md).
-- **In a real company** this would live in Active Directory with group policies rather than local accounts and Registry edits. That is my next lab.
+- **Desactivar antes de borrar.** Bloquear una cuenta conserva los datos y el historial y se puede deshacer; borrarla, no.
+- **Limpiar después de cada baja.** Los grupos vacíos y las cuentas olvidadas hacen que los permisos se descontrolen con el tiempo.
+- **Comprobar cada cambio** (`getent`, `id`, `Get-LocalGroupMember`) en vez de dar por hecho que el comando funcionó. Esa costumbre es la que destapó el [TKT-003](../troubleshooting/TKT-003-invalid-login-shell.md).
+- **En una empresa real** esto se haría con Active Directory y directivas de grupo, no con cuentas locales y cambios en el Registro. Es el siguiente laboratorio que tengo previsto.

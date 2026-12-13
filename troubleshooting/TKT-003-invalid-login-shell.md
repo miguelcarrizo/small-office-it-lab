@@ -1,58 +1,58 @@
-# TKT-003 · User created with an invalid login shell
+# TKT-003 · Usuario creado con un intérprete de comandos que no existe
 
-| Field | Value |
+| Campo | Valor |
 |---|---|
-| Category | Linux / user accounts |
-| Status | 🟡 Found while reviewing the lab for this repository; fix documented, not yet applied to the VM |
+| Categoría | Linux / cuentas de usuario |
+| Estado | 🟡 Detectado al revisar el laboratorio para este repositorio; arreglo documentado, aún sin aplicar en la máquina virtual |
 
-← [Troubleshooting log](README.md)
+← [Registro de incidencias](README.md)
 
-## Summary
+## Resumen
 
-User `John` was created with the login shell `/in/bash` instead of `/bin/bash`. `useradd` only showed a warning and created the account anyway, so the problem went unnoticed during the lab.
+El usuario `John` se creó con el intérprete de comandos `/in/bash` en vez de `/bin/bash`, por una errata. `useradd` solo mostró un aviso y creó la cuenta igualmente, así que el problema pasó desapercibido durante el laboratorio.
 
-## Symptoms
+## Síntomas
 
-When creating the user:
+Al crear el usuario:
 
 ```
 $ sudo useradd -m -g Creativo -s /in/bash John
 useradd: Warning: missing or non-executable shell '/in/bash'
 ```
 
-The command was then retried with the correct path, but the account already existed:
+Después repetí el comando con la ruta correcta, pero la cuenta ya existía:
 
 ```
 $ sudo useradd -m -g Creativo -s /bin/bash John
-useradd: el usuario «John» ya existe        (user 'John' already exists)
+useradd: el usuario «John» ya existe
 ```
 
-`getent passwd` confirms the wrong shell is still set:
+`getent passwd` confirma que sigue puesto el intérprete equivocado:
 
 ```
 John:x:1003:1002::/home/John:/in/bash
 ```
 
-![getent output](../assets/accounts/linux-getent-users.png)
+![Salida de getent](../assets/accounts/linux-getent-users.png)
 
-## Impact
+## Impacto
 
-With an invalid shell, John can't open an interactive session (console or SSH): the login fails because there is no shell to start. Typical ticket: *"my password is right but I can't log in"*.
+Con un intérprete que no existe, John no puede abrir una sesión (ni en la consola ni por SSH): el inicio de sesión falla porque no hay nada que arrancar. Es el típico ticket de *«la contraseña está bien, pero no me deja entrar»*.
 
-## Root cause
+## Causa
 
-A typo in the `-s` argument. `useradd` treats a non-existent shell as a warning, not an error, and the retry failed because the account already existed, so the first (wrong) version stayed.
+Una errata en el parámetro `-s`. `useradd` trata un intérprete inexistente como un aviso, no como un error, y el segundo intento falló porque la cuenta ya existía, así que se quedó la primera versión, la incorrecta.
 
-## Resolution
+## Solución
 
 ```bash
 sudo usermod -s /bin/bash John
-getent passwd John        # should end in /bin/bash
+getent passwd John        # debe terminar en /bin/bash
 ```
 
-## Prevention / notes
+## Prevención y notas
 
-- **Read warnings, not just errors.** The command "worked", but it didn't do what was intended.
-- **When a retry says "already exists", fix with `usermod`**: the first attempt already created the account.
-- **Verify after every bulk change.** The `getent passwd` output I captured already showed the problem. I just didn't read it line by line.
-- **Script it.** Creating users from a list with a script removes this kind of typo.
+- **Leer los avisos, no solo los errores.** El comando «funcionó», pero no hizo lo que se quería.
+- **Si al repetir sale «ya existe», corregir con `usermod`**: el primer intento ya había creado la cuenta.
+- **Comprobar después de cada cambio masivo.** La salida de `getent passwd` que capturé ya mostraba el problema; simplemente no la leí línea a línea.
+- **Usar un script.** Crear los usuarios desde una lista con un script evita este tipo de erratas.
